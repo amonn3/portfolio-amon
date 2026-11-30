@@ -15,14 +15,14 @@
 
 ---
 
-This is the portfolio of **Amon Lima**, a senior full stack engineer in São Paulo. Besides the usual bio, experience and skills, it shows live contribution data from GitHub: commits, pull requests, code reviews, repositories contributed to, a contribution calendar and the top public repositories.
+This is the portfolio of **Amon Lima**, a senior full stack engineer in São Paulo. Besides the usual bio, experience and skills, it shows live contribution data from GitHub: commits, pull requests, code reviews, repositories contributed to, contribution highlights and the top public repositories.
 
 The numbers come from the **GitHub GraphQL API** through a server-side route and refresh on their own every minute. Work in private repositories is counted in the totals but **never named**. The site is available in **English and Portuguese**, with a dark theme by default and a light theme toggle.
 
 ## Features
 
 - **Live GitHub stats.** Commits, pull requests, code reviews and repositories contributed to, summed across the account's full history and refreshed every 60 seconds.
-- **Contribution calendar.** The last 12 months of activity, with theme-aware colours.
+- **Contribution highlights.** Three large cards: contributions this year, the longest streak of consecutive days with contributions, and the most contributions in a single day.
 - **Top public repositories.** The three public repositories with the most commits, with their primary language.
 - **Private work stays private.** Private repositories are filtered out before anything is cached or returned; only aggregate counts remain.
 - **Works when GitHub doesn't.** If GitHub is unreachable or rate-limited, the last good copy is served and the page shows a "cached" indicator.

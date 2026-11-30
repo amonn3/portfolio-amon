@@ -83,15 +83,15 @@ describe("getStats", () => {
     }
   });
 
-  it("builds a 12-month calendar starting on a Sunday and ending today", async () => {
+  it("computes this year, the longest streak and the best day across all windows", async () => {
     const { deps } = makeDeps(happy);
-    const { calendar } = await getStats(deps);
-    expect(new Date(calendar[0].date + "T00:00:00Z").getUTCDay()).toBe(0);
-    expect(calendar.at(-1)!.date).toBe("2026-11-30");
-    expect(calendar.length).toBeGreaterThanOrEqual(365);
-    expect(calendar.length).toBeLessThanOrEqual(371);
-    expect(calendar.find((d) => d.date === "2025-12-30")?.count).toBe(4);
-    expect(calendar.find((d) => d.date === "2026-11-29")).toMatchObject({ count: 3, level: "SECOND_QUARTILE" });
+    const { highlights } = await getStats(deps);
+    // fixtures: 2025-12-30 (4) in the past window; 2026-11-29 (3) and 2026-11-30 (1) in the current one
+    expect(highlights).toEqual({
+      thisYear: { year: 2026, contributions: 4 },
+      longestStreak: { days: 2, start: "2026-11-29", end: "2026-11-30" },
+      bestDay: { date: "2025-12-30", count: 4 },
+    });
   });
 
   it("returns only the top 3 public repos by commits", async () => {
