@@ -14,13 +14,18 @@ The route handler is the only code that talks to GitHub. The token is read at re
 
 1. Fetches `user.createdAt` once.
 2. Splits the history into **calendar-year windows (UTC)**. The first window starts at `createdAt` and the last one ends now. Calendar years match the year selector on the GitHub profile, which makes totals easy to check.
-3. Sums the totals, dedupes repositories across windows by `nameWithOwner`, and builds the last 12 months of the calendar from the last two windows, so no extra query is needed.
+3. Sums the totals and dedupes repositories across windows by `nameWithOwner`.
+4. Merges the daily calendars of every window (deduped by date) to compute the highlights, so no extra query is needed:
+   - **This year:** the sum of the current UTC calendar year's days.
+   - **Longest streak:** the longest run of consecutive dates with at least one contribution, across the full history. A missing date or a zero day breaks the run, and a run can cross a year boundary.
+   - **Best day:** the single date with the most contributions.
+   - Ties keep the earliest streak or day.
 
 `reposContributedTo` counts distinct **public** repos with commits, PRs, reviews or issues. `topRepos` ranks public repos by commit count.
 
 ## Privacy
 
-`src/lib/github/sanitize.ts` is the privacy boundary. Every repository whose `isPrivate` isn't `false` is dropped there, *before* anything is cached, aggregated or returned. Private work survives only as numbers: `restrictedContributionsCount` becomes `totals.privateContributions` and is also folded into the calendar and `contributionsAllTime`. Logs contain only an error category (such as `rate_limited` or `http`), never the token or a GitHub response body. The tests assert all of this using a fake private repo.
+`src/lib/github/sanitize.ts` is the privacy boundary. Every repository whose `isPrivate` isn't `false` is dropped there, *before* anything is cached, aggregated or returned. Private work survives only as numbers: `restrictedContributionsCount` becomes `totals.privateContributions` and is also folded into the daily counts, the highlights and `contributionsAllTime`. Logs contain only an error category (such as `rate_limited` or `http`), never the token or a GitHub response body. The tests assert all of this using a fake private repo.
 
 ### Why the totals may differ slightly from the profile
 
@@ -61,12 +66,16 @@ type Stats = {
     reposContributedTo: number;   // public only, deduped
     privateContributions: number; // aggregate restricted count
   };
-  calendar: { date: string; count: number; color: string; level: ContributionLevel }[]; // last 12 months, starts on a Sunday
+  highlights: {
+    thisYear: { year: number; contributions: number };
+    longestStreak: { days: number; start: string | null; end: string | null }; // all time, YYYY-MM-DD
+    bestDay: { date: string | null; count: number };                           // all time
+  };
   topRepos: { nameWithOwner: string; url: string; commits: number; language?: { name: string; color: string } }[]; // top 3
 };
 ```
 
-`calendar[].level` is GitHub's `contributionLevel`, which lets the UI use theme-aware colours instead of GitHub's light-only `color`.
+Dates are GitHub's calendar dates. `start`, `end` and `date` are `null` when the account has no contributions yet.
 
 ## Language and theme
 
@@ -89,7 +98,7 @@ src/lib/github/client.ts               GraphQL client, error classification
 src/lib/github/query.ts                queries and raw response types
 src/lib/github/sanitize.ts             privacy boundary
 src/lib/github/windows.ts              calendar-year windows
-src/lib/github/aggregate.ts            totals, dedupe, 12-month calendar
+src/lib/github/aggregate.ts            totals, dedupe, contribution highlights
 src/lib/github/service.ts              stale-on-error cache
 src/lib/github/server.ts               production wiring (env, Runtime Cache, metrics)
 src/components/*                       page sections; live ones poll via SWR every 60 s

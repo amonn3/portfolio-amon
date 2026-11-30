@@ -21,7 +21,7 @@ const en = {
   portraitAlt: "Portrait of Amon Lima",
   links: LINKS,
   nav: { profiles: "Profiles", language: "Language", toLight: "Switch to light mode", toDark: "Switch to dark mode" },
-  sections: { activity: "Activity", calendar: "Contributions", repos: "Top public repositories", experience: "Experience", skills: "Toolbox" },
+  sections: { activity: "Activity", highlights: "Contributions", repos: "Top public repositories", experience: "Experience", skills: "Toolbox" },
   stats: {
     commits: "Commits",
     pullRequests: "Pull requests",
@@ -43,22 +43,23 @@ const en = {
     hours: (n: number) => `${n} h ago`,
     days: (n: number) => `${n} days ago`,
   },
-  calendar: {
-    total: (n: string) => `${n} contributions in the last 12 months`,
-    unavailable: "Calendar unavailable",
-    scrollable: "Contribution calendar, scrollable",
-    loading: "Loading contribution heatmap",
-    aria: (n: string) => `Contribution heatmap: ${n} contributions in the last 12 months`,
-    day: (count: number, n: string, date: string) =>
-      `${count === 0 ? "No" : n} contribution${count === 1 ? "" : "s"} on ${date}`,
-    weekdays: ["Mon", "Wed", "Fri"],
-    less: "Less",
-    more: "More",
+  highlights: {
+    unavailable: "Contribution highlights are unavailable right now.",
+    thisYear: (year: number) => `Contributions in ${year}`,
+    thisYearGeneric: "Contributions this year",
+    thisYearNote: "Since Jan 1, private work included",
+    streak: "Longest streak",
+    streakUnit: (n: number): string => (n === 1 ? "day" : "days"),
+    bestDay: "Most in a single day",
+    bestDayUnit: (n: number): string => (n === 1 ? "contribution" : "contributions"),
+    bestDayOn: (date: string) => `on ${date}`,
+    none: "No contributions yet",
   },
+
   repos: {
     unavailable: "Repository list unavailable right now.",
     empty: "No public repositories yet.",
-    commits: (n: number) => (n === 1 ? "commit" : "commits"),
+    commits: (n: number): string => (n === 1 ? "commit" : "commits"),
   },
   footer: {
     fetched: (when: string) => `Stats last fetched from GitHub ${when}`,
@@ -127,7 +128,7 @@ const pt: Dict = {
   portraitAlt: "Foto de Amon Lima",
   links: LINKS,
   nav: { profiles: "Perfis", language: "Idioma", toLight: "Mudar para o tema claro", toDark: "Mudar para o tema escuro" },
-  sections: { activity: "Atividade", calendar: "Contribuições", repos: "Principais repositórios públicos", experience: "Experiência", skills: "Ferramentas" },
+  sections: { activity: "Atividade", highlights: "Contribuições", repos: "Principais repositórios públicos", experience: "Experiência", skills: "Ferramentas" },
   stats: {
     commits: "Commits",
     pullRequests: "Pull requests",
@@ -149,18 +150,19 @@ const pt: Dict = {
     hours: (n: number) => `há ${n} h`,
     days: (n: number) => `há ${n} dias`,
   },
-  calendar: {
-    total: (n: string) => `${n} contribuições nos últimos 12 meses`,
-    unavailable: "Calendário indisponível",
-    scrollable: "Calendário de contribuições, com rolagem",
-    loading: "Carregando o mapa de contribuições",
-    aria: (n: string) => `Mapa de contribuições: ${n} contribuições nos últimos 12 meses`,
-    day: (count: number, n: string, date: string) =>
-      `${count === 0 ? "Nenhuma" : n} contribuiç${count === 1 ? "ão" : "ões"} em ${date}`,
-    weekdays: ["Seg", "Qua", "Sex"],
-    less: "Menos",
-    more: "Mais",
+  highlights: {
+    unavailable: "Os destaques de contribuição estão indisponíveis no momento.",
+    thisYear: (year: number) => `Contribuições em ${year}`,
+    thisYearGeneric: "Contribuições este ano",
+    thisYearNote: "Desde 1º de jan., com trabalho privado",
+    streak: "Maior sequência",
+    streakUnit: (n: number) => (n === 1 ? "dia" : "dias"),
+    bestDay: "Recorde em um dia",
+    bestDayUnit: (n: number) => (n === 1 ? "contribuição" : "contribuições"),
+    bestDayOn: (date: string) => `em ${date}`,
+    none: "Nenhuma contribuição ainda",
   },
+
   repos: {
     unavailable: "Lista de repositórios indisponível no momento.",
     empty: "Nenhum repositório público ainda.",

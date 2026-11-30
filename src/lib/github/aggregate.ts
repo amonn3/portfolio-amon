@@ -1,26 +1,51 @@
-import type { CalendarDay, Stats, TopRepo, WindowSummary } from "./types";
+import type { CalendarDay, Highlights, Stats, TopRepo, WindowSummary } from "./types";
 
 const DAY_MS = 86_400_000;
 
-function isoDate(d: Date) {
-  return d.toISOString().slice(0, 10);
-}
+const dayNumber = (date: string) => Math.round(Date.parse(date + "T00:00:00Z") / DAY_MS);
 
-/** Last 12 months, starting on a Sunday so the heatmap columns are full weeks. */
-export function lastYearCalendar(windows: WindowSummary[], now: Date): CalendarDay[] {
+/** Every known day across all windows, deduped by date and sorted ascending. */
+function allDays(windows: WindowSummary[]): CalendarDay[] {
   const byDate = new Map<string, CalendarDay>();
   for (const w of windows) for (const d of w.days) byDate.set(d.date, d);
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
 
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const start = new Date(today.getTime() - 364 * DAY_MS);
-  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+/**
+ * All-time highlights: contributions in the current year, the longest run of
+ * consecutive days with at least one contribution, and the busiest single day.
+ * Ties keep the earliest streak/day.
+ */
+export function highlights(windows: WindowSummary[], now: Date): Highlights {
+  const days = allDays(windows);
+  const year = now.getUTCFullYear();
 
-  const out: CalendarDay[] = [];
-  for (let t = start.getTime(); t <= today.getTime(); t += DAY_MS) {
-    const date = isoDate(new Date(t));
-    out.push(byDate.get(date) ?? { date, count: 0, color: "#ebedf0", level: "NONE" });
+  let best = { days: 0, start: null as string | null, end: null as string | null };
+  let runStart: string | null = null;
+  let runLength = 0;
+  let prev: number | null = null;
+  let bestDay = { date: null as string | null, count: 0 };
+  let thisYear = 0;
+
+  for (const d of days) {
+    if (d.date.startsWith(`${year}-`)) thisYear += d.count;
+    if (d.count > bestDay.count) bestDay = { date: d.date, count: d.count };
+
+    const n = dayNumber(d.date);
+    if (d.count > 0) {
+      if (runLength > 0 && prev === n - 1) runLength++;
+      else {
+        runLength = 1;
+        runStart = d.date;
+      }
+      if (runLength > best.days) best = { days: runLength, start: runStart, end: d.date };
+    } else {
+      runLength = 0;
+    }
+    prev = n;
   }
-  return out;
+
+  return { thisYear: { year, contributions: thisYear }, longestStreak: best, bestDay };
 }
 
 export function aggregate(
@@ -67,7 +92,7 @@ export function aggregate(
     updatedAt: meta.updatedAt,
     stale: meta.stale,
     totals,
-    calendar: lastYearCalendar(windows, now),
+    highlights: highlights(windows, now),
     topRepos,
   };
 }

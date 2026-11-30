@@ -1,7 +1,7 @@
 import Image from "next/image";
 import photo from "../../public/amon.jpg";
 import { LOCALES, dict, type Locale } from "@/content/i18n";
-import { Heatmap } from "./heatmap";
+import { Highlights } from "./highlights";
 import { LiveStats, StatusLine } from "./live-stats";
 import { TopBar } from "./top-bar";
 import { FooterUpdated, TopRepos } from "./top-repos";
@@ -64,8 +64,8 @@ export function Portfolio({ locale }: { locale: Locale }) {
           <LiveStats locale={locale} />
         </Section>
 
-        <Section id="calendar" index="02" title={t.sections.calendar}>
-          <Heatmap locale={locale} />
+        <Section id="highlights" index="02" title={t.sections.highlights}>
+          <Highlights locale={locale} />
         </Section>
 
         <Section id="repos" index="03" title={t.sections.repos}>
