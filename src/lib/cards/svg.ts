@@ -1,0 +1,114 @@
+import type { Stats } from "@/lib/github/types";
+
+/**
+ * SVG cards for embedding in a GitHub profile README. They draw on a
+ * transparent background, so the README picks the palette with
+ * `<picture>` and `?theme=dark|light`.
+ */
+export type CardTheme = "light" | "dark";
+
+const PALETTES: Record<CardTheme, { title: string; label: string; value: string; track: string }> = {
+  light: { title: "#8250df", label: "#59636e", value: "#1f2328", track: "#eaeef2" },
+  dark: { title: "#a371f7", label: "#9198a1", value: "#f0f6fc", track: "#30363d" },
+};
+
+const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif";
+const WIDTH = 495;
+const PAD = 25;
+
+export function parseTheme(value: string | null): CardTheme {
+  return value === "dark" ? "dark" : "light";
+}
+
+function esc(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
+}
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+
+/** Only #rgb / #rrggbb survive; anything else falls back to grey. */
+function safeColor(c: string) {
+  return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c) ? c : "#8b8b8b";
+}
+
+function frame(height: number, title: string, body: string, opts: { theme: CardTheme; note?: string }) {
+  const p = PALETTES[opts.theme];
+  const note = opts.note
+    ? `<text x="${WIDTH - PAD}" y="35" text-anchor="end" font-size="12" fill="${p.label}">${esc(opts.note)}</text>`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${esc(title)}">
+<title>${esc(title)}</title>
+<g font-family="${FONT}">
+<text x="${PAD}" y="35" font-size="18" font-weight="600" fill="${p.title}">${esc(title)}</text>
+${note}
+${body}
+</g>
+</svg>`;
+}
+
+export function statsCard(stats: Stats, theme: CardTheme) {
+  const p = PALETTES[theme];
+  const t = stats.totals;
+  const rows: [string, number][] = [
+    ["Total contributions", t.contributionsAllTime],
+    ["Commits", t.commits],
+    ["Pull requests", t.pullRequests],
+    ["Code reviews", t.reviews],
+    ["Repositories contributed to", t.reposContributedTo],
+  ];
+  const body = rows
+    .map(([label, value], i) => {
+      const y = 72 + i * 25;
+      return `<circle cx="${PAD + 4}" cy="${y - 5}" r="4" fill="${p.title}"/>
+<text x="${PAD + 16}" y="${y}" font-size="14" fill="${p.label}">${label}</text>
+<text x="${WIDTH - PAD}" y="${y}" text-anchor="end" font-size="14" font-weight="600" fill="${p.value}">${fmt(value)}</text>`;
+    })
+    .join("\n");
+  return frame(195, "GitHub Stats", body, { theme, note: "all time" });
+}
+
+export function languagesCard(stats: Stats, theme: CardTheme, max = 6) {
+  const p = PALETTES[theme];
+  const total = stats.languages.reduce((s, l) => s + l.commits, 0);
+  const shown = stats.languages.slice(0, max);
+  const barW = WIDTH - 2 * PAD;
+
+  if (total === 0) {
+    const body = `<text x="${PAD}" y="75" font-size="14" fill="${p.label}">No public commits yet.</text>`;
+    return frame(140, "Most Used Languages", body, { theme });
+  }
+
+  let x = PAD;
+  const segments = stats.languages
+    .map((l) => {
+      const w = (l.commits / total) * barW;
+      const rect = `<rect x="${x.toFixed(2)}" y="52" width="${w.toFixed(2)}" height="8" fill="${safeColor(l.color)}"/>`;
+      x += w;
+      return rect;
+    })
+    .join("");
+
+  const colW = barW / 3;
+  const legend = shown
+    .map((l, i) => {
+      const cx = PAD + (i % 3) * colW;
+      const y = 92 + Math.floor(i / 3) * 25;
+      const pct = (l.commits / total) * 100;
+      const label = pct < 1 ? "<1%" : `${Math.round(pct)}%`;
+      return `<circle cx="${(cx + 5).toFixed(2)}" cy="${y - 4}" r="5" fill="${safeColor(l.color)}"/>
+<text x="${(cx + 16).toFixed(2)}" y="${y}" font-size="12.5" fill="${p.value}">${esc(l.name)} <tspan fill="${p.label}">${esc(label)}</tspan></text>`;
+    })
+    .join("\n");
+
+  const body = `<clipPath id="bar"><rect x="${PAD}" y="52" width="${barW}" height="8" rx="4"/></clipPath>
+<rect x="${PAD}" y="52" width="${barW}" height="8" rx="4" fill="${p.track}"/>
+<g clip-path="url(#bar)">${segments}</g>
+${legend}`;
+  return frame(140, "Most Used Languages", body, { theme, note: "by commits, public repos" });
+}
+
+export function unavailableCard(theme: CardTheme, height: number) {
+  const p = PALETTES[theme];
+  const body = `<text x="${PAD}" y="75" font-size="14" fill="${p.label}">GitHub stats are temporarily unavailable.</text>`;
+  return frame(height, "GitHub Stats", body, { theme });
+}

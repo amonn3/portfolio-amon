@@ -15,6 +15,9 @@ export type CalendarDay = {
 
 export type Language = { name: string; color: string };
 
+/** Commits per primary language, summed over public repositories only. */
+export type LanguageShare = Language & { commits: number };
+
 export type TopRepo = {
   nameWithOwner: string;
   url: string;
@@ -37,6 +40,7 @@ export type Stats = {
   };
   highlights: Highlights;
   topRepos: TopRepo[]; // public only, top 3 by commits
+  languages: LanguageShare[]; // public only, sorted by commits desc
 };
 
 export type Highlights = {
