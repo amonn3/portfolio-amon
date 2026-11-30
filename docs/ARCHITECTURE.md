@@ -72,10 +72,21 @@ type Stats = {
     bestDay: { date: string | null; count: number };                           // all time
   };
   topRepos: { nameWithOwner: string; url: string; commits: number; language?: { name: string; color: string } }[]; // top 3
+  languages: { name: string; color: string; commits: number }[]; // commits per primary language, public repos only
 };
 ```
 
 Dates are GitHub's calendar dates. `start`, `end` and `date` are `null` when the account has no contributions yet.
+
+## README cards: `GET /api/cards/stats` and `GET /api/cards/languages`
+
+SVG cards for the GitHub profile README, drawn from the same `loadStats()` data and cache as the JSON API, so they add no GraphQL queries.
+
+- `stats`: all-time contributions, commits, pull requests, code reviews and repositories contributed to (495×195).
+- `languages`: share of commits per primary language in public repositories (495×140).
+- `?theme=dark` uses the dark palette; anything else gets the light one. Backgrounds are transparent, so the README switches between them with `<picture>` and `prefers-color-scheme`.
+- Fresh cards send `Cache-Control: public, max-age=1800`, which GitHub's camo image proxy honours. When GitHub is unreachable and no cached copy exists, the route still answers `200` with a placeholder card and `no-cache`, because camo shows a broken image for any error status.
+- Language names are XML-escaped and colors must be `#rgb` or `#rrggbb`, so nothing from GitHub can inject markup into the SVG.
 
 ## Language and theme
 

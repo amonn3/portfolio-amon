@@ -1,4 +1,4 @@
-import type { CalendarDay, Highlights, Stats, TopRepo, WindowSummary } from "./types";
+import type { CalendarDay, Highlights, LanguageShare, Stats, TopRepo, WindowSummary } from "./types";
 
 const DAY_MS = 86_400_000;
 
@@ -87,6 +87,14 @@ export function aggregate(
     .sort((a, b) => b.commits - a.commits || a.nameWithOwner.localeCompare(b.nameWithOwner))
     .slice(0, 3);
 
+  const byLanguage = new Map<string, LanguageShare>();
+  for (const r of repos.values()) {
+    if (!r.language) continue;
+    const prev = byLanguage.get(r.language.name);
+    byLanguage.set(r.language.name, { ...r.language, commits: (prev?.commits ?? 0) + r.commits });
+  }
+  const languages = [...byLanguage.values()].sort((a, b) => b.commits - a.commits || a.name.localeCompare(b.name));
+
   return {
     login,
     updatedAt: meta.updatedAt,
@@ -94,5 +102,6 @@ export function aggregate(
     totals,
     highlights: highlights(windows, now),
     topRepos,
+    languages,
   };
 }
