@@ -35,8 +35,17 @@ export type Stats = {
     reposContributedTo: number; // public repos only, deduped
     privateContributions: number; // aggregate only, never itemised
   };
-  calendar: CalendarDay[]; // last 12 months
+  highlights: Highlights;
   topRepos: TopRepo[]; // public only, top 3 by commits
+};
+
+export type Highlights = {
+  /** Contributions in the current UTC calendar year (private work included as counts). */
+  thisYear: { year: number; contributions: number };
+  /** Longest run of consecutive days with at least one contribution, all time. */
+  longestStreak: { days: number; start: string | null; end: string | null };
+  /** Busiest single day, all time. */
+  bestDay: { date: string | null; count: number };
 };
 
 /**
