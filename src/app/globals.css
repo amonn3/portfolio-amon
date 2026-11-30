@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  /* Dark is the default theme; light is opt-in via the toggle (html[data-theme="light"]). */
+  --bg: #0e0f0c;
+  --surface: #171914;
+  --ink: #ecebe4;
+  --muted: #a3a093;
+  --line: #2a2c25;
+  --accent: #8fd99a;
+  --live: #5fd37a;
+  --warn: #f0b45a;
+  --heat-0: #1d201a;
+  --heat-1: #1f4a2a;
+  --heat-2: #2b7a3e;
+  --heat-3: #47b260;
+  --heat-4: #8fe39f;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f2ec;
+  --surface: #ebe8df;
+  --ink: #17160f;
+  --muted: #5c584e;
+  --line: #d6d2c6;
+  --accent: #1d6b35;
+  --live: #1f8a43;
+  --warn: #9a5b00;
+  --heat-0: #e3e0d6;
+  --heat-1: #b5d9b0;
+  --heat-2: #6fbf73;
+  --heat-3: #2f9a4a;
+  --heat-4: #19662f;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-live: var(--live);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 2s ease-out infinite;
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.skeleton {
+  background: var(--surface);
+  border-radius: 4px;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after, .skeleton { animation: none; }
+}

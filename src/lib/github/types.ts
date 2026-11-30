@@ -1,0 +1,63 @@
+/** Public API contract for GET /api/github-stats. */
+export type ContributionLevel =
+  | "NONE"
+  | "FIRST_QUARTILE"
+  | "SECOND_QUARTILE"
+  | "THIRD_QUARTILE"
+  | "FOURTH_QUARTILE";
+
+export type CalendarDay = {
+  date: string; // YYYY-MM-DD
+  count: number;
+  color: string;
+  level: ContributionLevel;
+};
+
+export type Language = { name: string; color: string };
+
+export type TopRepo = {
+  nameWithOwner: string;
+  url: string;
+  commits: number;
+  language?: Language;
+};
+
+export type Stats = {
+  login: string;
+  updatedAt: string; // ISO, when the current-year window was last fetched from GitHub
+  stale: boolean;
+  totals: {
+    commits: number;
+    pullRequests: number;
+    reviews: number;
+    issues: number;
+    contributionsAllTime: number;
+    reposContributedTo: number; // public repos only, deduped
+    privateContributions: number; // aggregate only, never itemised
+  };
+  calendar: CalendarDay[]; // last 12 months
+  topRepos: TopRepo[]; // public only, top 3 by commits
+};
+
+/**
+ * One sanitized contributionsCollection window. This is the shape that gets
+ * cached, so it must never contain anything about private repositories
+ * beyond the aggregate counts GitHub already folds into the totals.
+ */
+export type WindowSummary = {
+  from: string;
+  to: string;
+  totals: {
+    commits: number;
+    pullRequests: number;
+    reviews: number;
+    issues: number;
+    restricted: number;
+    contributions: number;
+  };
+  days: CalendarDay[];
+  /** Public repositories with commit contributions in this window. */
+  commitRepos: TopRepo[];
+  /** Public repositories touched by PRs, reviews or issues (names only, for the dedupe count). */
+  otherRepos: string[];
+};
