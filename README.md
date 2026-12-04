@@ -91,7 +91,7 @@ npm run start         # run the production build locally
 
 ## Deploy to Vercel
 
-The production site is hosted on Vercel at **https://amonlima.me**; the old `portfolio-amon-nu.vercel.app` address redirects there. Every push to `main` is deployed to production through Vercel's Git integration, and other branches get preview deployments.
+The production site is hosted on Vercel at **https://amonlima.me**; the old `portfolio-amon-nu.vercel.app` address still works. Every push to `main` is deployed to production through Vercel's Git integration, and other branches get preview deployments.
 
 For your own deployment, import the repository at [vercel.com/new](https://vercel.com/new) and add the environment variables:
 
