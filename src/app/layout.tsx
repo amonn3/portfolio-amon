@@ -11,7 +11,7 @@ const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"
 const t = dict.en.meta;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portfolio-amon-nu.vercel.app"),
+  metadataBase: new URL("https://amonlima.me"),
   title: t.title,
   description: t.description,
   openGraph: { title: t.title, description: t.description, type: "website", locale: "en_US" },
