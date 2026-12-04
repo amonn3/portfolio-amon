@@ -17,10 +17,10 @@ function formatRange(start: string, end: string, locale: Locale) {
 
 function Card({ label, value, unit, note }: { label: string; value?: string; unit?: string; note?: string }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-line bg-surface/40 p-6 sm:p-7">
+    <div className="flex flex-col rounded-2xl border border-line bg-surface/40 p-5 sm:p-7">
       <h3 className="text-xs uppercase tracking-[0.14em] text-muted md:min-h-8">{label}</h3>
-      <p className="mt-6 font-display text-7xl leading-none tracking-tight text-accent tabular-nums sm:text-8xl">
-        {value ?? <span className="skeleton inline-block h-16 w-32 align-bottom" />}
+      <p className="mt-4 font-display text-6xl leading-none tracking-tight text-accent tabular-nums sm:mt-6 sm:text-8xl">
+        {value ?? <span className="skeleton inline-block h-14 w-28 align-bottom sm:h-16 sm:w-32" />}
       </p>
       <p className="mt-3 min-h-5 text-sm">{unit}</p>
       <p className="mt-1 min-h-4 font-mono text-xs text-muted">{note}</p>
@@ -37,7 +37,7 @@ export function Highlights({ locale }: { locale: Locale }) {
   const h = data?.highlights;
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
       <Card
         label={h ? t.thisYear(h.thisYear.year) : t.thisYearGeneric}
         value={h ? fmt(h.thisYear.contributions, locale) : undefined}

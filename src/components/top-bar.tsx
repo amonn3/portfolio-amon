@@ -5,7 +5,7 @@ import { ThemeToggle } from "./theme-toggle";
 export function TopBar({ locale }: { locale: Locale }) {
   const t = dict[locale].nav;
   return (
-    <div className="flex items-center justify-end gap-3 pt-6">
+    <div className="flex items-center justify-end gap-3 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-6">
       <nav aria-label={t.language} className="flex rounded-full border border-line p-0.5 font-mono text-xs">
         {(Object.keys(LOCALES) as Locale[]).map((l) => {
           const active = l === locale;
@@ -17,7 +17,7 @@ export function TopBar({ locale }: { locale: Locale }) {
               lang={LOCALES[l].htmlLang}
               aria-current={active ? "page" : undefined}
               aria-label={LOCALES[l].name}
-              className={`rounded-full px-3 py-1.5 transition-colors ${
+              className={`inline-flex items-center rounded-full px-3 py-1.5 transition-colors pointer-coarse:min-h-11 pointer-coarse:px-4 ${
                 active ? "bg-ink text-bg" : "text-muted hover:text-ink"
               }`}
             >

@@ -18,6 +18,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Lets the page draw under the notch in landscape; the safe-area padding in globals.css keeps content clear of it.
+  viewportFit: "cover",
   themeColor: "#0e0f0c",
 };
 

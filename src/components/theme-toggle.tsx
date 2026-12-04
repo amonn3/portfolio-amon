@@ -1,5 +1,5 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { THEME_STORAGE_KEY as KEY } from "./theme-script";
 
 type Theme = "dark" | "light";
@@ -9,11 +9,18 @@ function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => listeners.delete(cb);
 }
+/** Browser UI colour (address bar on mobile) for each theme; matches --bg in globals.css. */
+const THEME_COLOR: Record<Theme, string> = { dark: "#0e0f0c", light: "#f4f2ec" };
+
 const getTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
 export function ThemeToggle({ labels }: { labels: { toLight: string; toDark: string } }) {
   const theme = useSyncExternalStore(subscribe, getTheme, () => "dark" as Theme);
   const next: Theme = theme === "dark" ? "light" : "dark";
+
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
+  }, [theme]);
 
   function toggle() {
     document.documentElement.dataset.theme = next;
@@ -30,7 +37,7 @@ export function ThemeToggle({ labels }: { labels: { toLight: string; toDark: str
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-ink hover:text-ink focus-visible:border-ink"
+      className="grid size-9 shrink-0 place-items-center pointer-coarse:size-11 rounded-full border border-line text-muted transition-colors hover:border-ink hover:text-ink focus-visible:border-ink"
     >
       {theme === "dark" ? (
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>

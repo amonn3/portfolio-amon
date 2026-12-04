@@ -8,8 +8,8 @@ import { FooterUpdated, TopRepos } from "./top-repos";
 
 function Section({ id, index, title, aside, children }: { id: string; index: string; title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-6 border-t border-line py-14 md:grid-cols-[12rem_1fr] md:gap-10">
-      <header className="flex flex-row items-baseline justify-between gap-3 md:flex-col md:justify-start">
+    <section aria-labelledby={id} className="grid gap-6 border-t border-line py-10 md:grid-cols-[12rem_1fr] md:gap-10 md:py-14">
+      <header className="flex flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1 md:flex-col md:flex-nowrap md:justify-start">
         <h2 id={id} className="flex items-baseline gap-3 text-sm font-medium">
           <span className="font-mono text-xs text-muted">{index}</span>
           {title}
@@ -24,10 +24,10 @@ function Section({ id, index, title, aside, children }: { id: string; index: str
 export function Portfolio({ locale }: { locale: Locale }) {
   const t = dict[locale];
   return (
-    <div lang={LOCALES[locale].htmlLang} className="mx-auto max-w-5xl px-4 sm:px-8">
+    <div lang={LOCALES[locale].htmlLang} className="page-gutter mx-auto max-w-5xl">
       <TopBar locale={locale} />
 
-      <header className="grid items-end gap-8 pt-10 pb-14 sm:pt-14 md:grid-cols-[1fr_auto] md:gap-12">
+      <header className="grid items-end gap-6 pt-8 pb-10 sm:gap-8 sm:pt-14 sm:pb-14 md:grid-cols-[1fr_auto] md:gap-12">
         <Image
           src={photo}
           alt={t.portraitAlt}
@@ -40,17 +40,17 @@ export function Portfolio({ locale }: { locale: Locale }) {
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
             {t.role} · {t.location}
           </p>
-          <h1 className="mt-5 font-display text-7xl leading-[0.9] tracking-tight sm:text-9xl">
+          <h1 className="mt-4 font-display text-[clamp(3.5rem,19vw,4.5rem)] leading-[0.9] tracking-tight sm:mt-5 sm:text-9xl">
             Amon <em className="text-accent">Lima</em>
           </h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-muted">{t.bio}</p>
-          <nav aria-label={t.nav.profiles} className="mt-8 flex flex-wrap gap-3">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted sm:mt-8 sm:text-lg">{t.bio}</p>
+          <nav aria-label={t.nav.profiles} className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             {t.links.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 rel="me noopener"
-                className="rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-ink focus-visible:border-ink"
+                className="inline-flex items-center gap-1 rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-ink focus-visible:border-ink pointer-coarse:min-h-11 pointer-coarse:px-5"
               >
                 {l.label} <span aria-hidden>↗</span>
               </a>
@@ -73,11 +73,11 @@ export function Portfolio({ locale }: { locale: Locale }) {
         </Section>
 
         <Section id="experience" index="04" title={t.sections.experience}>
-          <ol className="space-y-10">
+          <ol className="space-y-8 sm:space-y-10">
             {t.experience.map((job) => (
-              <li key={job.company} className="grid gap-2 sm:grid-cols-[1fr_auto]">
+              <li key={job.company} className="grid gap-1 sm:grid-cols-[1fr_auto] sm:gap-2">
                 <div>
-                  <h3 className="font-display text-3xl leading-tight">{job.company}</h3>
+                  <h3 className="font-display text-[1.75rem] leading-tight sm:text-3xl">{job.company}</h3>
                   <p className="text-sm text-muted">{job.title}</p>
                 </div>
                 <p className="font-mono text-xs text-muted sm:pt-2 sm:text-right">{job.period}</p>
@@ -106,7 +106,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
         </Section>
       </main>
 
-      <footer className="flex flex-col gap-2 border-t border-line py-10 font-mono text-xs text-muted sm:flex-row sm:justify-between">
+      <footer className="flex flex-col gap-2 border-t border-line pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] font-mono text-xs text-muted sm:flex-row sm:justify-between">
         <span>© Amon Lima</span>
         <FooterUpdated locale={locale} />
       </footer>
