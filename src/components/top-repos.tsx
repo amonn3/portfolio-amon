@@ -18,11 +18,11 @@ export function TopRepos({ locale }: { locale: Locale }) {
             <li key={r.nameWithOwner}>
               <a
                 href={r.url}
-                className="group grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-3 py-3.5 outline-offset-4 sm:grid-cols-[2rem_1fr_9rem_6.5rem]"
+                className="group grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-3 py-3.5 outline-offset-4 pointer-coarse:min-h-14 sm:grid-cols-[2rem_1fr_9rem_6.5rem]"
               >
                 <span className="font-mono text-xs text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <span className="min-w-0">
-                  <span className="block truncate font-mono text-sm group-hover:underline group-hover:underline-offset-4">
+                  <span className="block font-mono text-sm [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-4 sm:truncate">
                     {r.nameWithOwner}
                   </span>
                   {r.language ? (
