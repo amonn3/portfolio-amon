@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.amonlima.me"><img src="https://img.shields.io/badge/open-portfolio-1d6b35?logo=vercel&logoColor=white" alt="Open the portfolio" /></a>
+  <a href="https://amonlima.me"><img src="https://img.shields.io/badge/open-portfolio-1d6b35?logo=vercel&logoColor=white" alt="Open the portfolio" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4f7cff" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/Next.js-React-000000?logo=nextdotjs&logoColor=white" alt="Next.js and React" />
   <img src="https://img.shields.io/badge/GitHub-GraphQL-181717?logo=github&logoColor=white" alt="GitHub GraphQL API" />
@@ -27,13 +27,13 @@ The numbers come from the **GitHub GraphQL API** through a server-side route and
 - **Profile README cards.** `/api/cards/stats` and `/api/cards/languages` serve the same numbers as SVG cards, in light and dark, for the GitHub profile README.
 - **Private work stays private.** Private repositories are filtered out before anything is cached or returned; only aggregate counts remain.
 - **Works when GitHub doesn't.** If GitHub is unreachable or rate-limited, the last good copy is served and the page shows a "cached" indicator.
-- **English and Portuguese.** English at `/`, Portuguese at [`/pt`](https://www.amonlima.me/pt), both prerendered.
+- **English and Portuguese.** English at `/`, Portuguese at [`/pt`](https://amonlima.me/pt), both prerendered.
 - **Dark and light themes.** Dark by default; the choice is saved in your browser and applied before the first paint.
 - **Fast and accessible.** Lighthouse scores above 90 for performance and 100 for accessibility.
 
 ## Try it now
 
-**[Open the portfolio →](https://www.amonlima.me)**
+**[Open the portfolio →](https://amonlima.me)**
 
 1. Check the **Activity** section: the dot next to "live" shows when the stats were last fetched.
 2. Switch between **EN** and **PT** at the top of the page.
@@ -91,7 +91,7 @@ npm run start         # run the production build locally
 
 ## Deploy to Vercel
 
-The production site is hosted on Vercel at **https://www.amonlima.me**; the old `portfolio-amon-nu.vercel.app` address still works. Every push to `main` is deployed to production through Vercel's Git integration, and other branches get preview deployments.
+The production site is hosted on Vercel at **https://amonlima.me**; the old `portfolio-amon-nu.vercel.app` address still works. Every push to `main` is deployed to production through Vercel's Git integration, and other branches get preview deployments.
 
 For your own deployment, import the repository at [vercel.com/new](https://vercel.com/new) and add the environment variables:
 
