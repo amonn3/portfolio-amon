@@ -1,8 +1,5 @@
+import { STREAK_TIME_ZONE, dayNumber, localDate } from "./dates";
 import type { CalendarDay, Highlights, LanguageShare, Stats, TopRepo, WindowSummary } from "./types";
-
-const DAY_MS = 86_400_000;
-
-const dayNumber = (date: string) => Math.round(Date.parse(date + "T00:00:00Z") / DAY_MS);
 
 /** Every known day across all windows, deduped by date and sorted ascending. */
 function allDays(windows: WindowSummary[]): CalendarDay[] {
@@ -14,9 +11,10 @@ function allDays(windows: WindowSummary[]): CalendarDay[] {
 /**
  * All-time highlights: contributions in the current year, the longest run of
  * consecutive days with at least one contribution, and the busiest single day.
- * Ties keep the earliest streak/day.
+ * Ties keep the earliest streak/day. `timeZone` decides what "today" is for
+ * the current streak.
  */
-export function highlights(windows: WindowSummary[], now: Date): Highlights {
+export function highlights(windows: WindowSummary[], now: Date, timeZone = STREAK_TIME_ZONE): Highlights {
   const days = allDays(windows);
   const year = now.getUTCFullYear();
 
@@ -45,7 +43,25 @@ export function highlights(windows: WindowSummary[], now: Date): Highlights {
     prev = n;
   }
 
-  return { thisYear: { year, contributions: thisYear }, longestStreak: best, bestDay };
+  return {
+    thisYear: { year, contributions: thisYear },
+    longestStreak: best,
+    currentStreak: currentStreak(days, localDate(now, timeZone)),
+    bestDay,
+  };
+}
+
+/** The run ending on the latest contribution day, if that day is no older than yesterday. */
+function currentStreak(days: CalendarDay[], today: string): Highlights["currentStreak"] {
+  const active = days.filter((d) => d.count > 0).map((d) => dayNumber(d.date));
+  const last = active.at(-1);
+  if (last === undefined || last < dayNumber(today) - 1) return { days: 0, start: null, end: null };
+
+  const set = new Set(active);
+  let first = last;
+  while (set.has(first - 1)) first--;
+  const date = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
+  return { days: last - first + 1, start: date(first), end: date(last) };
 }
 
 export function aggregate(

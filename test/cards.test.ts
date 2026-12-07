@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aggregate } from "@/lib/github/aggregate";
 import type { Stats, WindowSummary } from "@/lib/github/types";
-import { languagesCard, parseTheme, statsCard } from "@/lib/cards/svg";
+import { formatRange, languagesCard, parseTheme, statsCard, streakCard } from "@/lib/cards/svg";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => {} }));
@@ -50,6 +50,21 @@ describe("languages aggregate", () => {
   });
 });
 
+describe("formatRange", () => {
+  it("drops the year inside the current year", () => {
+    expect(formatRange("2026-11-30", "2026-12-06", 2026)).toBe("Nov 30 – Dec 6");
+  });
+
+  it("shows years when the range crosses one or is in the past", () => {
+    expect(formatRange("2025-12-31", "2026-01-01", 2026)).toBe("Dec 31, 2025 – Jan 1, 2026");
+    expect(formatRange("2025-03-01", "2025-03-04", 2026)).toBe("Mar 1, 2025 – Mar 4, 2025");
+  });
+
+  it("collapses a one-day range to one date", () => {
+    expect(formatRange("2026-12-06", "2026-12-06", 2026)).toBe("Dec 6");
+  });
+});
+
 describe("SVG cards", () => {
   it("renders totals in English with thousands separators", () => {
     const svg = statsCard(stats([]), "light");
@@ -78,6 +93,26 @@ describe("SVG cards", () => {
     const svg = languagesCard(stats([repo("a", 995, "TypeScript"), repo("b", 5, "Go", "#00add8")]), "light");
     expect(svg).toContain("100%");
     expect(svg).toContain("&lt;1%");
+  });
+
+  it("renders the streak card with both streaks and their dates", () => {
+    const s = stats([]);
+    s.highlights.currentStreak = { days: 7, start: "2026-11-30", end: "2026-12-06" };
+    s.highlights.longestStreak = { days: 9, start: "2025-12-28", end: "2026-01-05" };
+    const svg = streakCard(s, "dark");
+    expect(svg).toMatch(/^<svg /);
+    expect(svg).toContain("Current streak");
+    expect(svg).toContain(">7<");
+    expect(svg).toContain("Nov 30 – Dec 6");
+    expect(svg).toContain("Dec 28, 2025 – Jan 5, 2026");
+    expect(svg).toContain("1,234");
+    expect(svg).toContain("#a371f7");
+  });
+
+  it("says so when there is no active streak", () => {
+    const svg = streakCard(stats([]), "light");
+    expect(svg).toContain(">0<");
+    expect(svg).toContain("no active streak");
   });
 
   it("handles an account with no public commits", () => {
@@ -121,5 +156,21 @@ describe("GET /api/cards/*", () => {
     expect(text).not.toContain("Ruby"); // only the private repo is Ruby
     expect(text).not.toContain(PRIVATE_NAME);
     expect(text).toContain("#a371f7");
+  });
+
+  it("serves the streak card", async () => {
+    vi.stubEnv("GITHUB_TOKEN", TOKEN);
+    const { graphqlResponse, rawWindow } = await import("./fixtures");
+    vi.stubGlobal("fetch", async (_u: string, init: RequestInit) =>
+      String(init.body).includes("createdAt")
+        ? graphqlResponse({ user: { createdAt: "2026-02-01T00:00:00Z" } })
+        : graphqlResponse(rawWindow()),
+    );
+    const { GET } = await import("@/app/api/cards/streak/route");
+    const res = await GET(new Request("https://example.test/api/cards/streak"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("image/svg+xml");
+    expect(res.headers.get("cache-control")).toContain("max-age=1800");
+    expect(await res.text()).toContain("Current streak");
   });
 });
