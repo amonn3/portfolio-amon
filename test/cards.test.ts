@@ -157,4 +157,20 @@ describe("GET /api/cards/*", () => {
     expect(text).not.toContain(PRIVATE_NAME);
     expect(text).toContain("#a371f7");
   });
+
+  it("serves the streak card", async () => {
+    vi.stubEnv("GITHUB_TOKEN", TOKEN);
+    const { graphqlResponse, rawWindow } = await import("./fixtures");
+    vi.stubGlobal("fetch", async (_u: string, init: RequestInit) =>
+      String(init.body).includes("createdAt")
+        ? graphqlResponse({ user: { createdAt: "2026-02-01T00:00:00Z" } })
+        : graphqlResponse(rawWindow()),
+    );
+    const { GET } = await import("@/app/api/cards/streak/route");
+    const res = await GET(new Request("https://example.test/api/cards/streak"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("image/svg+xml");
+    expect(res.headers.get("cache-control")).toContain("max-age=1800");
+    expect(await res.text()).toContain("Current streak");
+  });
 });
