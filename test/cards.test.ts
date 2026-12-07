@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aggregate } from "@/lib/github/aggregate";
 import type { Stats, WindowSummary } from "@/lib/github/types";
-import { languagesCard, parseTheme, statsCard } from "@/lib/cards/svg";
+import { formatRange, languagesCard, parseTheme, statsCard } from "@/lib/cards/svg";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => {} }));
@@ -47,6 +47,21 @@ describe("languages aggregate", () => {
       { name: "TypeScript", color: "#3178c6", commits: 35 },
       { name: "Ruby", color: "#701516", commits: 10 },
     ]);
+  });
+});
+
+describe("formatRange", () => {
+  it("drops the year inside the current year", () => {
+    expect(formatRange("2026-11-30", "2026-12-06", 2026)).toBe("Nov 30 – Dec 6");
+  });
+
+  it("shows years when the range crosses one or is in the past", () => {
+    expect(formatRange("2025-12-31", "2026-01-01", 2026)).toBe("Dec 31, 2025 – Jan 1, 2026");
+    expect(formatRange("2025-03-01", "2025-03-04", 2026)).toBe("Mar 1, 2025 – Mar 4, 2025");
+  });
+
+  it("collapses a one-day range to one date", () => {
+    expect(formatRange("2026-12-06", "2026-12-06", 2026)).toBe("Dec 6");
   });
 });
 

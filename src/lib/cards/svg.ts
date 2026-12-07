@@ -26,6 +26,20 @@ function esc(s: string) {
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * "Nov 30 – Dec 6" for YYYY-MM-DD dates. Years show only when the range
+ * crosses one or lies outside `currentYear`; a one-day range is one date.
+ */
+export function formatRange(start: string, end: string, currentYear: number) {
+  const [sy, sm, sd] = start.split("-").map(Number);
+  const [ey, em, ed] = end.split("-").map(Number);
+  const withYear = sy !== ey || ey !== currentYear;
+  const date = (y: number, m: number, d: number) => `${MONTHS[m - 1]} ${d}${withYear ? `, ${y}` : ""}`;
+  return start === end ? date(ey, em, ed) : `${date(sy, sm, sd)} – ${date(ey, em, ed)}`;
+}
+
 /** Only #rgb / #rrggbb survive; anything else falls back to grey. */
 function safeColor(c: string) {
   return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c) ? c : "#8b8b8b";
