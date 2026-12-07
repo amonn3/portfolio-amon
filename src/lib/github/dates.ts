@@ -15,3 +15,8 @@ export function localDate(now: Date, timeZone: string): string {
   const get = (type: string) => parts.find((p) => p.type === type)!.value;
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+
+const DAY_MS = 86_400_000;
+
+/** Days since the Unix epoch for a YYYY-MM-DD date, so consecutive dates differ by 1. */
+export const dayNumber = (date: string) => Math.round(Date.parse(date + "T00:00:00Z") / DAY_MS);

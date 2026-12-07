@@ -1,8 +1,5 @@
+import { dayNumber } from "./dates";
 import type { CalendarDay, Highlights, LanguageShare, Stats, TopRepo, WindowSummary } from "./types";
-
-const DAY_MS = 86_400_000;
-
-const dayNumber = (date: string) => Math.round(Date.parse(date + "T00:00:00Z") / DAY_MS);
 
 /** Every known day across all windows, deduped by date and sorted ascending. */
 function allDays(windows: WindowSummary[]): CalendarDay[] {
