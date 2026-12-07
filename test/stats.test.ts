@@ -83,13 +83,14 @@ describe("getStats", () => {
     }
   });
 
-  it("computes this year, the longest streak and the best day across all windows", async () => {
+  it("computes this year, both streaks and the best day across all windows", async () => {
     const { deps } = makeDeps(happy);
     const { highlights } = await getStats(deps);
     // fixtures: 2025-12-30 (4) in the past window; 2026-11-29 (3) and 2026-11-30 (1) in the current one
     expect(highlights).toEqual({
       thisYear: { year: 2026, contributions: 4 },
       longestStreak: { days: 2, start: "2026-11-29", end: "2026-11-30" },
+      currentStreak: { days: 2, start: "2026-11-29", end: "2026-11-30" },
       bestDay: { date: "2025-12-30", count: 4 },
     });
   });

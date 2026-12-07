@@ -48,6 +48,13 @@ export type Highlights = {
   thisYear: { year: number; contributions: number };
   /** Longest run of consecutive days with at least one contribution, all time. */
   longestStreak: { days: number; start: string | null; end: string | null };
+  /**
+   * The run of consecutive contribution days that is still alive: it ends
+   * today or yesterday in São Paulo time (or on the UTC day ahead, where
+   * GitHub files evening contributions). A day with nothing yet doesn't
+   * break it; `days` is 0 once yesterday passes with no contribution.
+   */
+  currentStreak: { days: number; start: string | null; end: string | null };
   /** Busiest single day, all time. */
   bestDay: { date: string | null; count: number };
 };
