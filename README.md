@@ -24,7 +24,7 @@ The numbers come from the **GitHub GraphQL API** through a server-side route and
 - **Live GitHub stats.** Commits, pull requests, code reviews and repositories contributed to, summed across the account's full history and refreshed every 60 seconds.
 - **Contribution highlights.** Three large cards: contributions this year, the longest streak of consecutive days with contributions, and the most contributions in a single day.
 - **Top public repositories.** The three public repositories with the most commits, with their primary language.
-- **Profile README cards.** `/api/cards/stats` and `/api/cards/languages` serve the same numbers as SVG cards, in light and dark, for the GitHub profile README.
+- **Profile README cards.** `/api/cards/stats`, `/api/cards/languages` and `/api/cards/streak` serve the same numbers as SVG cards, in light and dark, for the GitHub profile README. The streak card decides what "today" is in São Paulo time, not UTC, so evening contributions don't break the streak.
 - **Private work stays private.** Private repositories are filtered out before anything is cached or returned; only aggregate counts remain.
 - **Works when GitHub doesn't.** If GitHub is unreachable or rate-limited, the last good copy is served and the page shows a "cached" indicator.
 - **English and Portuguese.** English at `/`, Portuguese at [`/pt`](https://amonlima.me/pt), both prerendered.
