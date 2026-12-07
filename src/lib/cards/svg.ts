@@ -1,3 +1,4 @@
+import { STREAK_TIME_ZONE, localDate } from "@/lib/github/dates";
 import type { Stats } from "@/lib/github/types";
 
 /**
@@ -119,6 +120,34 @@ export function languagesCard(stats: Stats, theme: CardTheme, max = 6) {
 <g clip-path="url(#bar)">${segments}</g>
 ${legend}`;
   return frame(140, "Most Used Languages", body, { theme, note: "by commits, public repos" });
+}
+
+export function streakCard(stats: Stats, theme: CardTheme) {
+  const p = PALETTES[theme];
+  const { currentStreak: cur, longestStreak: best } = stats.highlights;
+  const year = Number(localDate(new Date(stats.updatedAt), STREAK_TIME_ZONE).slice(0, 4));
+  const range = (s: { start: string | null; end: string | null }) =>
+    s.start && s.end ? formatRange(s.start, s.end, year) : "no active streak";
+
+  const colW = WIDTH / 3;
+  const columns: { value: string; label: string; sub: string }[] = [
+    { value: fmt(stats.totals.contributionsAllTime), label: "Total contributions", sub: "all time" },
+    { value: fmt(cur.days), label: "Current streak", sub: range(cur) },
+    { value: fmt(best.days), label: "Longest streak", sub: range(best) },
+  ];
+  const body = columns
+    .map((c, i) => {
+      const cx = (colW * (i + 0.5)).toFixed(2);
+      return `<text x="${cx}" y="112" text-anchor="middle" font-size="28" font-weight="600" fill="${p.value}">${esc(c.value)}</text>
+<text x="${cx}" y="160" text-anchor="middle" font-size="14" fill="${p.title}">${esc(c.label)}</text>
+<text x="${cx}" y="180" text-anchor="middle" font-size="12" fill="${p.label}">${esc(c.sub)}</text>`;
+    })
+    .join("\n");
+  const ring = `<circle cx="${(colW * 1.5).toFixed(2)}" cy="102" r="34" fill="none" stroke="${p.title}" stroke-width="4"/>`;
+  const dividers = [1, 2]
+    .map((i) => `<line x1="${(colW * i).toFixed(2)}" y1="62" x2="${(colW * i).toFixed(2)}" y2="182" stroke="${p.track}"/>`)
+    .join("");
+  return frame(195, "Contribution Streak", `${dividers}\n${ring}\n${body}`, { theme, note: "São Paulo time" });
 }
 
 export function unavailableCard(theme: CardTheme, height: number) {
